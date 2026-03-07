@@ -66,7 +66,8 @@ def load_atmo_model():
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     model = AtmoSight(node_in=dataset.num_node_features, edge_in=dataset.num_edge_features, hidden_dim=512)
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    model_path = os.path.join(current_dir, "..", "models", "atmoSight_MPNN.pth")
+    project_root = os.path.dirname(current_dir)
+    model_path = os.path.join(project_root, "models", "atmoSight_MPNN.pth")
     if not os.path.exists(model_path):
         print("looking elsewhere...")
         model_path = os.path.join(current_dir, "models", "atmoSight_MPNN.pth")
