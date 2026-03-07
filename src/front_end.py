@@ -68,6 +68,7 @@ def load_atmo_model():
     current_dir = os.path.dirname(os.path.abspath(__file__))
     model_path = os.path.join(current_dir, "..", "models", "atmoSight_MPNN.pth")
     if not os.path.exists(model_path):
+        print("looking elsewhere...")
         model_path = os.path.join(current_dir, "models", "atmoSight_MPNN.pth")
     model.load_state_dict(torch.load(model_path, map_location=device))
     model.to(device).eval()
