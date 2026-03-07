@@ -4,6 +4,7 @@ rdkit
 streamlit
 pandas
 numpy<2
+captum
 
 # Conditional Torch installation
 torch; sys_platform != 'win32'
