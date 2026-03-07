@@ -65,8 +65,11 @@ def load_atmo_model():
     from AtmoSightMPNN import AtmoSight
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     model = AtmoSight(node_in=dataset.num_node_features, edge_in=dataset.num_edge_features, hidden_dim=512)
-    print(os.getcwd())
-    model.load_state_dict(torch.load('./models/atmoSight_MPNN.pth', map_location=device))
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(current_dir, "..", "models", "atmoSight_MPNN.pth")
+    if not os.path.exists(model_path):
+        model_path = os.path.join(current_dir, "models", "atmoSight_MPNN.pth")
+    model.load_state_dict(torch.load(model_path, map_location=device))
     model.to(device).eval()
     return model, device
 
