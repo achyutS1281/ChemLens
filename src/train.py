@@ -1,17 +1,3 @@
-from captum.attr import Saliency
-
-
-def explain_molecule(model, data):
-    model.eval()
-    saliency = Saliency(model)
-    # Target=1 because we want to see what caused the "Toxicity" prediction
-    # We attribute the prediction to the node features 'x'
-    attribution = saliency.attribute(data.x, target=1,
-                                     additional_forward_args=(data.edge_index, data.edge_attr, data.batch))
-
-    # Return importance score for each atom
-    return attribution.abs().sum(dim=1)
-
 import torch
 import torch.nn.functional as F
 import AtmoSightMPNN
@@ -42,7 +28,6 @@ def train_step():
         data.x = data.x + (torch.randn_like(data.x) * 0.01)
     return total_loss / len(train_loader)
 
-
 def evaluate_real_performance():
     model.eval()
     test_loss = 0
@@ -60,9 +45,6 @@ def evaluate_real_performance():
 
     print(f"Validation Loss: {test_loss / len(test_loader):.4f}")
 
-
-
-# Start training before you leave!
 print("Starting MPNN Training...")
 for epoch in range(1, 301):
     loss = train_step()
@@ -70,6 +52,5 @@ for epoch in range(1, 301):
         print(f"Epoch {epoch:03d} | Total Loss: {loss:.4f}")
         print()
 
-# Critical: Save the model for your club demo
 torch.save(model.state_dict(), 'models/AtomoSight_MPNN.pth')
 evaluate_real_performance()

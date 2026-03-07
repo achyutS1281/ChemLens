@@ -1,7 +1,6 @@
 import torch
 from torch_geometric.datasets import MoleculeNet
 from torch_geometric.loader import DataLoader
-# PRO-LEVEL ATOM FEATURIZER
 def get_atom_features(atom):
     return torch.tensor([
         atom.GetAtomicNum(),

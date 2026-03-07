@@ -8,7 +8,7 @@ from torch_geometric.nn import MessagePassing, global_add_pool, BatchNorm
 
 class MPNN_Layer(MessagePassing, ABC):
     def __init__(self, channels, edge_dim):
-        super().__init__(aggr='max') # 'Max' is often better for identifying "Toxic functional groups"
+        super().__init__(aggr='max')
         self.edge_net = nn.Sequential(
             nn.Linear(edge_dim, channels),
             nn.GELU(),
