@@ -1,1 +1,4 @@
+torch~=2.4.1+cu121
+streamlit~=1.55.0
+captum~=0.7.0
 torch-geometric~=2.7.0
