@@ -67,7 +67,7 @@ def load_atmo_model():
     model = AtmoSight(node_in=dataset.num_node_features, edge_in=dataset.num_edge_features, hidden_dim=512)
     current_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.dirname(current_dir)
-    model_path = os.path.join(project_root, "..", "models", "atmoSight_MPNN.pth")
+    model_path = os.path.join(project_root, "models", "AtmoSight_MPNN.pth")
     print(model_path)
     if not os.path.exists(model_path):
         print("looking elsewhere...")
