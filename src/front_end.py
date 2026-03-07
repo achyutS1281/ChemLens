@@ -1,3 +1,4 @@
+#Imports
 import streamlit as st
 import torch
 from captum.attr import Saliency
@@ -7,23 +8,22 @@ import os
 from torch_geometric.data import Data
 import matplotlib.cm as cm
 import DataLoader
-
+#Add .dll files to syystem path (troubleshooting step that worked)
 env_base = r"C:\Users\achyu\anaconda3\envs\ChemLens"
 dll_folders = [
     os.path.join(env_base, "Library", "bin"),
     os.path.join(env_base, "Scripts"),
     os.path.join(env_base, "Lib", "site-packages", "torch", "lib")
 ]
-
 for folder in dll_folders:
     if os.path.exists(folder):
         os.add_dll_directory(folder)
         os.environ["PATH"] = folder + os.pathsep + os.environ["PATH"]
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 os.environ["MKL_THREADING_LAYER"] = "GNU"
+#Highlight delta for each atom modified to highlight key atoms in toxicity rating
 def saliency(model, data, device):
     model.eval()
-
     data.x = data.x.float().to(device)
     edge_index = data.edge_index.to(device)
     edge_attr = data.edge_attr.float().to(device)
@@ -38,7 +38,7 @@ def saliency(model, data, device):
     if scores.max() > 0:
         scores = scores / scores.max()
     return scores
-
+#Convert smiles tet to molecule and graph of nodes and bonds
 def smiles_to_graph(smiles):
     try:
         from torch_geometric.utils import from_smiles
@@ -57,14 +57,14 @@ def smiles_to_graph(smiles):
     except Exception as e:
         st.error(f"SMILES processing error: {e}")
         return None
-st.set_page_config(page_title="atmoSight AI", page_icon="🧪", layout="wide")
+#Load data
 dataset, train, test = DataLoader.load_data()
-
+#Load AtmoSight
 @st.cache_resource
 def load_atmo_model():
-    from AtmoSightMPNN import AtmoSightUltra
+    from AtmoSightMPNN import AtmoSight
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    model = AtmoSightUltra(node_in=dataset.num_node_features, edge_in=dataset.num_edge_features, hidden_dim=512)
+    model = AtmoSight(node_in=dataset.num_node_features, edge_in=dataset.num_edge_features, hidden_dim=512)
     print(os.getcwd())
     model.load_state_dict(torch.load('./models/atmoSight_MPNN.pth', map_location=device))
     model.to(device).eval()
@@ -73,7 +73,8 @@ def load_atmo_model():
 print(dataset.num_node_features)
 model, device = load_atmo_model()
 
-
+#Title and Sidebar
+st.set_page_config(page_title="atmoSight AI", page_icon="🧪", layout="wide")
 st.title("AtmoSight: Molecular Toxicity Intelligence")
 st.markdown("---")
 with st.sidebar:
@@ -82,10 +83,10 @@ with st.sidebar:
     st.metric("Est. Accuracy", "82.4%")
     st.write("**Architecture:** Gated-Residual MPNN")
     st.write("**Backend:** PyTorch + PyG")
-
+#Input
 smiles = st.text_input("Enter Molecule SMILES string:", "CC(=O)OC1=CC=CC=C1C(=O)O")
 col1, col2 = st.columns([1, 1])
-
+#UI for current Molecule loaded
 with col1:
     st.subheader("Molecular Structure")
     mol = Chem.MolFromSmiles(smiles)
@@ -95,6 +96,7 @@ with col1:
     else:
         st.error("Invalid SMILES format.")
 model.eval()
+# Actual Ui to handle the model forward pass
 with (col2):
     st.subheader("AI Prediction")
     if st.button("Run Deep Analysis", type="primary"):

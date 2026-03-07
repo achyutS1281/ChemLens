@@ -1,4 +1,14 @@
-torch~=2.4.1+cu121
-streamlit~=1.55.0
-captum~=0.7.0
-torch-geometric~=2.7.0
+# Generic dependencies
+--extra-index-url https://download.pytorch.org/whl/cu121
+rdkit
+streamlit
+pandas
+numpy<2
+
+# Conditional Torch installation
+torch; sys_platform != 'win32'
+torch; sys_platform == 'win32'
+
+# Conditional PyG installation
+torch-geometric; sys_platform != 'win32'
+torch-geometric; sys_platform == 'win32'

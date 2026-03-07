@@ -1,6 +1,7 @@
 import torch
 from torch_geometric.datasets import MoleculeNet
 from torch_geometric.loader import DataLoader
+#Manual atom features getter. (No longer in use)
 def get_atom_features(atom):
     return torch.tensor([
         atom.GetAtomicNum(),
@@ -13,9 +14,10 @@ def get_atom_features(atom):
         atom.GetExplicitValence(),
         atom.GetImplicitValence()
     ], dtype=torch.float)
-def load_data():
+def load_data(dataset_name='ClinTox'):
+    torch.manual_seed(42)
     #ClinTox dataset (Automatic download & processing)
-    dataset = MoleculeNet(root='data', name='ClinTox')
+    dataset = MoleculeNet(root='data', name=dataset_name)
     if dataset._data.edge_attr is None:
         print("No bond data")
     else:

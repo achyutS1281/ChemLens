@@ -3,14 +3,16 @@ import torch.nn.functional as F
 import AtmoSightMPNN
 import DataLoader
 device = torch.device('cuda')
-dataset, train_loader, test_loader = DataLoader.load_data()
-model = AtmoSightMPNN.AtmoSightUltra(node_in=dataset.num_node_features, edge_in=dataset.num_edge_features).to(device)
+dataset_name = 'ClinTox'
+dataset, train_loader, test_loader = DataLoader.load_data(dataset_name)
+model = AtmoSightMPNN.AtmoSight(node_in=dataset.num_node_features, edge_in=dataset.num_edge_features).to(device)
 optimizer = torch.optim.AdamW(model.parameters(), lr=0.0009, weight_decay=0.01, amsgrad=True)
-
+#Smooths out ground truth to reduce overconfidence when outputting etreme confidence results (1.00 confidence results in a loss of 0.05)
 def smooth_binary_cross_entropy(outputs, targets, smoothing=0.1):
     smoothed_targets = targets * (1 - smoothing) + 0.5 * smoothing
     return F.binary_cross_entropy(outputs, smoothed_targets)
-def train_step():
+#1 Epoch of training
+def train_epoch():
     model.train()
     total_loss = 0
     for data in train_loader:
@@ -44,13 +46,14 @@ def evaluate_real_performance():
             test_loss += (loss_tox + loss_fda).item()
 
     print(f"Validation Loss: {test_loss / len(test_loader):.4f}")
+def train():
+    print("Starting MPNN Training...")
+    for epoch in range(1, 301):
+        loss = train_epoch()
+        if epoch % 10 == 0:
+            print(f"Epoch {epoch:03d} | Total Loss: {loss:.4f}")
+            print()
 
-print("Starting MPNN Training...")
-for epoch in range(1, 301):
-    loss = train_step()
-    if epoch % 10 == 0:
-        print(f"Epoch {epoch:03d} | Total Loss: {loss:.4f}")
-        print()
-
-torch.save(model.state_dict(), 'models/AtomoSight_MPNN.pth')
-evaluate_real_performance()
+    torch.save(model.state_dict(), 'models/AtomoSight_MPNN.pth')
+    evaluate_real_performance()
+train()
