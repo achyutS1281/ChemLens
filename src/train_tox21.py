@@ -40,15 +40,15 @@ def evaluate_real_performance():
             data = data.to(device)
             pred_fda, pred_tox = model(data)
 
-            # 1. Handle Toxicity NaNs (NR-AR assay)
+            # Handle Toxicity NaNs (Issue previously where NaNs in dataset messed up training)
             target_tox = data.y[:, 0].view(-1, 1).float()
             mask_tox = ~torch.isnan(target_tox)
 
-            # 2. Handle FDA NaNs (If they exist in Tox21)
+            # Handle FDA NaNs (Assuming they exist due to other NaNs)
             target_fda = data.y[:, 1].view(-1, 1).float()  # Assuming FDA is col 1
             mask_fda = ~torch.isnan(target_fda)
 
-            # 3. Calculate losses ONLY on valid entries
+            # Calculate losses ONLY on valid entries
             loss_tox = 0
             if mask_tox.any():
                 loss_tox = F.binary_cross_entropy(pred_tox[mask_tox], target_tox[mask_tox])
@@ -57,8 +57,6 @@ def evaluate_real_performance():
             if mask_fda.any():
                 loss_fda = F.binary_cross_entropy(pred_fda[mask_fda], target_fda[mask_fda])
 
-            # Check if loss_tox or loss_fda are tensors before calling .item()
-            # This prevents the specific crash on line 43
             t_loss = (getattr(loss_tox, 'item', lambda: 0)() +
                       getattr(loss_fda, 'item', lambda: 0)())
 
